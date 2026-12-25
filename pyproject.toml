@@ -1,0 +1,47 @@
+[project]
+name = "lims"
+version = "0.1.0"
+description = "Multi-tenant laboratory information management system (Phase 1)"
+requires-python = ">=3.14"
+dependencies = [
+    "django>=5.2.20,<5.3",
+    "psycopg[binary]>=3.2,<4",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs[compatible-mypy]>=5.2,<6",
+    "mypy",
+    "pytest",
+    "pytest-django",
+    "ruff",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings_test"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 90
+target-version = "py314"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "DJ", "SIM"]
+
+[tool.mypy]
+python_version = "3.14"
+plugins = ["mypy_django_plugin.main"]
+exclude = ["migrations/"]
+disallow_untyped_defs = true
+ignore_missing_imports = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings_test"
+
+[tool.ruff.lint.per-file-ignores]
+# Nested "with" keeps tenant scope visibly separate from the expected failure.
+"tests/*" = ["SIM117"]

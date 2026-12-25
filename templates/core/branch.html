@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ branch.name }}{% endblock %}
+{% block content %}
+<h1 class="h4">{{ branch }}</h1>
+{% if page %}
+<table class="table bg-body align-middle">
+  <thead><tr><th>User</th><th>Status</th><th>Roles</th><th>End access</th><th>Reset password</th></tr></thead>
+  <tbody>
+  {% for m in page %}
+    <tr>
+      <td>{{ m.user.username }}{% if m.is_additional %} <span class="badge text-bg-info">consultant · HPR checked manually</span>{% endif %}</td>
+      <td>{{ m.get_status_display }}</td>
+      <td>{% for r in m.branch_roles %}
+        {% if m.pk == request.membership.pk %}<span class="badge text-bg-secondary">{{ r.get_role_display }}</span>
+        {% else %}<form method="post" class="d-inline" action="{% url 'core:member_action' branch.public_id m.public_id 'revoke' %}">{% csrf_token %}
+          <input type="hidden" name="role" value="{{ r.role }}">
+          <button class="btn btn-sm btn-outline-secondary" title="Remove role">{{ r.get_role_display }} &times;</button></form>{% endif %}
+      {% endfor %}</td>
+      <td>{% if m.pk != request.membership.pk %}
+        <form method="post" class="d-flex gap-1" action="{% url 'core:member_action' branch.public_id m.public_id 'end' %}">{% csrf_token %}
+          <input name="reason" class="form-control form-control-sm" placeholder="Reason" required aria-label="Reason">
+          <button class="btn btn-sm btn-outline-danger">End</button>
+        </form>{% endif %}
+      </td>
+      <td>{% if m.pk != request.membership.pk and not m.user.multi_lab %}
+        <form method="post" class="d-flex gap-1" action="{% url 'core:member_action' branch.public_id m.public_id 'reset' %}">{% csrf_token %}
+          <input type="password" name="password" class="form-control form-control-sm" placeholder="Temporary" required aria-label="Temporary password" autocomplete="new-password">
+          <button class="btn btn-sm btn-outline-secondary">Reset</button>
+        </form>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if page.has_other_pages %}
+  <p>{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  Page {{ page.number }} of {{ page.paginator.num_pages }}
+  {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}</p>
+{% endif %}
+<div class="row g-3">
+  <div class="col-md-4"><form method="post" class="card card-body" action="{% url 'core:add_user' branch.public_id %}">
+    <h2 class="h6">New user</h2>{% csrf_token %}{{ new_user_form.as_div }}<button class="btn btn-primary mt-3">Create</button></form></div>
+  <div class="col-md-4"><form method="post" class="card card-body" action="{% url 'core:grant_role' branch.public_id %}">
+    <h2 class="h6">Grant role to a lab member</h2>{% csrf_token %}{{ grant_form.as_div }}<button class="btn btn-primary mt-3">Grant</button></form></div>
+  <div class="col-md-4"><form method="post" class="card card-body" action="{% url 'core:invite' branch.public_id %}">
+    <h2 class="h6">Invite consultant from another lab</h2>{% csrf_token %}{{ invite_form.as_div }}<button class="btn btn-primary mt-3">Invite</button></form></div>
+</div>
+{% else %}
+<p class="text-body-secondary">Laboratory workflows arrive in later phases.</p>
+{% endif %}
+{% endblock %}

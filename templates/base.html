@@ -1,0 +1,31 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}LIMS{% endblock %} · {{ request.tenant.name }}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+</head>
+<body class="bg-body-tertiary">
+<nav class="navbar bg-body border-bottom mb-4">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'core:home' %}">{{ request.tenant.name }}</a>
+    {% if user.is_authenticated %}
+    <div class="d-flex gap-3 align-items-center">
+      <span class="text-body-secondary">{{ user.username }}</span>
+      <a href="{% url 'accounts:password_change' %}">Password</a>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+        <button class="btn btn-sm btn-outline-secondary">Sign out</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</nav>
+<main class="container">
+  {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %}" role="alert">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

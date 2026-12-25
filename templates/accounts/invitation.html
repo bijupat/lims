@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Invitation{% endblock %}
+{% block content %}
+<h1 class="h4">Invitation from {{ request.tenant.name }}</h1>
+<p>Accepting adds this laboratory to your account as a consultant.</p>
+<form method="post">{% csrf_token %}<button class="btn btn-primary">Accept</button></form>
+{% endblock %}
